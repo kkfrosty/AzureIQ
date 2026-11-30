@@ -744,6 +744,86 @@
       "supersededBy": null
     },
     {
+      "id": "apim.mzk9-gh0-vnetprobe",
+      "version": "0.1.0",
+      "kind": "cli-workflow",
+      "executionMode": "read-only",
+      "status": "candidate",
+      "valueProof": "unproven",
+      "description": "Read-only MZK9-GH0 subscription inventory and scoped APIM VNet/NSG/Application Gateway component checks, independently of advisory listing and historical exposure.",
+      "intents": [
+        "inventory APIM network-isolation evidence for MZK9-GH0",
+        "inspect management hostnames, subnet NSG source boundaries and configured proxy paths without generating traffic"
+      ],
+      "source": {
+        "path": "../support-domains/api-management/tools/mzk9-gh0-vnetprobe/criteria.json",
+        "sha256": "e28bd117230abb37db0f571dbd9355c81e603e594bf6bec4c505920626d6d96e",
+        "entryPoint": "support-domains/api-management/tools/mzk9-gh0-vnetprobe/MZK9-GH0-VnetProbe.ps1"
+      },
+      "compatibility": {
+        "resourceTypes": [
+          "Microsoft.ApiManagement/service",
+          "Microsoft.Network/virtualNetworks",
+          "Microsoft.Network/networkSecurityGroups",
+          "Microsoft.Network/routeTables",
+          "Microsoft.Network/applicationGateways",
+          "Microsoft.Network/networkInterfaces",
+          "Microsoft.Network/publicIPAddresses",
+          "Microsoft.Network/loadBalancers"
+        ],
+        "clouds": ["AzureCloud"],
+        "environments": ["offline", "production-read-only"],
+        "conditions": [
+          "PowerShell 7.4 or later; live mode requires installed Azure CLI and exact private reader profile",
+          "Classic Developer/Basic/Standard/Premium separated from current Consumption/v2 exclusions",
+          "Candidate only: no live baseline or customer rollout validation",
+          "No complete-isolation, historical exposure or compromise verdict",
+          "No endpoint traffic, policy/secret reads, credential or network mutations"
+        ]
+      },
+      "parameters": [
+        { "name": "Describe or Preflight", "required": false, "sensitive": false, "source": "artifact-default" },
+        { "name": "Discover or exact APIM ResourceId targets", "required": false, "sensitive": true, "source": "derived" },
+        { "name": "SnapshotPath and optional SupplementPath", "required": false, "sensitive": true, "source": "derived" },
+        { "name": "exact tenant, subscription and CLI principal", "required": false, "sensitive": true, "source": "private-config" }
+      ],
+      "decisionPoints": [
+        {
+          "id": "live-read-authorization",
+          "condition": "Only engineering/offline work was requested, or private reader scope is missing or mismatched.",
+          "question": "Has this exact subscription's live read-only inventory been explicitly authorized and its reader profile aligned?",
+          "severity": "blocker",
+          "canInfer": false
+        }
+      ],
+      "validation": {
+        "level": "static",
+        "lastValidatedAt": "2026-11-26",
+        "expiresAt": null,
+        "methods": [
+          "synthetic Classic/internal/external/multiregion, proxy routing, missing evidence, drift and privacy acceptance",
+          "mocked paged subscription collection, bounds, scope/principal guards and permission failures",
+          "existing VNet evaluator/collector regression fixtures; no live Azure calls"
+        ],
+        "evidenceRefs": [
+          "support-domains/api-management/tools/mzk9-gh0-vnetprobe/tests/Test-Mzk9.Tests.ps1",
+          "support-domains/api-management/tools/mzk9-gh0-vnetprobe/tests/Test-Mzk9.Collector.Tests.ps1"
+        ]
+      },
+      "reuse": {
+        "strategy": "compose",
+        "revalidateWhen": [
+          "customer advisory or tier exclusions change",
+          "ARM schema, transport, NSG matcher or proxy semantics change",
+          "live comparisons reveal new ambiguity or false findings"
+        ],
+        "updatePolicy": "Keep candidate until independently checked known-good and known-faulty authorized live fixtures; version source and behavior changes."
+      },
+      "owners": ["AzureIQ APIM support domain"],
+      "supersedes": [],
+      "supersededBy": null
+    },
+    {
       "id": "apim.vnet-check",
       "version": "0.4.0",
       "kind": "cli-workflow",

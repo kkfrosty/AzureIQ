@@ -27,6 +27,13 @@ Expected improvement: reproducible SKU-specific findings, ordered NSG evaluation
 
 The CLI fallback is used because this repeatable standalone collector cannot invoke editor-only MCP tools, and no dedicated generic APIM management router was discovered. All resource operations are allowlisted ARM GETs. Azure CLI authentication context is checked immediately before every resource read. Cross-subscription network references are rejected rather than broadening scope.
 
+The [MZK9-GH0 component probe](../mzk9-gh0-vnetprobe/README.md) reuses the
+exported reader context, guarded GET, scoped paged inventory and NSG matcher.
+`Test-ApimVnet.ps1` itself still performs only its existing fixed-target reads;
+its operational rule matrix is unchanged. Per-region read metadata is now
+retained for scoped consumers. Complete package fingerprints include these
+shared code changes even though the rule-source version/digest is unchanged.
+
 ### Tool selection and evidence boundary
 
 GHC remains the orchestrator: it selects an existing supported MCP/extension

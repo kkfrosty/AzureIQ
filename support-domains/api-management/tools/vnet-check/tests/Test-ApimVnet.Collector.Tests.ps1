@@ -101,6 +101,9 @@ try {
     Check ($state.ResourceReads -eq 6 -and $state.AccountChecks -eq 7) 'Every resource read is preceded by an exact context check'
     Check ($state.Writes -eq 0) 'Only account show and ARM GET commands are issued'
     Check ($snapshot.regions.Count -eq 1 -and $null -ne $snapshot.regions[0].routeTable) 'Subnet references are followed for route evidence'
+    $regionalNsgReads = @($snapshot.regions[0].readEvidence | Where-Object resourceKind -eq 'networkSecurityGroup')
+    Check ($snapshot.regions[0].readEvidence.Count -eq 4 -and $regionalNsgReads.Count -eq 1 -and
+        $regionalNsgReads[0].completedAt -le $snapshot.capturedAt) 'Regional evidence identifies the exact NSG read interval, excluding service/native reads'
     Check ($snapshot.nativeNetworkStatus.locations.Count -eq 2) 'Native status bare-array response is preserved'
     $collection = $snapshot.collectionEvidence
     Check ($collection.transport -eq 'azure-cli-arm-get' -and $collection.reads.Count -eq 6) 'Collection declares its transport and every attempted resource read'

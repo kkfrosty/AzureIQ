@@ -67,6 +67,50 @@
       "references": ["../docs/observability-changes.md", "../src/AzureIQ.Execution/operations.json"]
     },
     {
+      "id": "apim.mzk9-gh0.network-isolation.assess",
+      "intents": [
+        "inventory APIMs for MZK9-GH0",
+        "verify documented APIM network-isolation components without live endpoint traffic",
+        "inspect APIM management endpoint NSGs and Application Gateway routing"
+      ],
+      "owner": "composite",
+      "status": "draft",
+      "valueProof": "unproven",
+      "primary": {
+        "kind": "support-domain",
+        "selector": "support-domains/api-management/tools/mzk9-gh0-vnetprobe",
+        "operation": "Follow COPILOT.md and run MZK9-GH0-VnetProbe.ps1 -Describe; only for an explicitly authorized live request run -Preflight then -Discover or exact -ResourceId targets. Do not run live inventory during tool-development or offline requests."
+      },
+      "limitations": [
+        "Offline candidate only; no independently compared live baseline or rollout readiness.",
+        "Component Met/NotMet statuses are scoped configuration observations, not complete or historical isolation.",
+        "Current Classic non-VNet mode, a public VIP, publicNetworkAccess, a proxy's presence and log matches cannot establish compromise or blanket safety.",
+        "Listener precedence, rewrites, DNS aliases, Layer 4, Front Door/NVA/NAT/transit and out-of-scope networks can remain unknown.",
+        "Service Health listing and projected logs are explicitly operator-supplied evidence, not automatically retrieved or enabled.",
+        "Sequential rechecks do not establish atomic configuration or pre-19-November history."
+      ],
+      "requiredEvidence": [
+        "current customer notification and versioned approved criterion",
+        "explicit live authorization and unchanged exact private subscription/tenant/CLI principal",
+        "per-region configuration, missing evidence, NSG rule scope and UTC observation times",
+        "configured listener/rule/path-map/backend-settings bindings rather than proxy-presence inference",
+        "independent Impacted Resources status, scope, timestamp and completeness",
+        "private network/endpoint metadata separated from sanitized reports",
+        "unknown historical exposure and no secret/network operations"
+      ],
+      "fallback": null,
+      "verification": [
+        "Run synthetic and mocked-reader fixtures plus existing VNet regression suites.",
+        "Independently compare authorized known-good, known-faulty, permission-denied and drift cases before customer rollout.",
+        "Do not infer historical exposure, real route selection or absence of management activity from current configuration or gateway log gaps."
+      ],
+      "references": [
+        "../support-domains/api-management/tools/mzk9-gh0-vnetprobe/README.md",
+        "../support-domains/api-management/tools/mzk9-gh0-vnetprobe/SOURCES.md",
+        "../support-domains/api-management/tools/mzk9-gh0-vnetprobe/COPILOT.md"
+      ]
+    },
+    {
       "id": "apim.vnet-configuration.assess",
       "intents": ["check VNet-injected APIM configuration", "identify APIM subnet, NSG, DNS and routing evidence gaps", "run all APIM network checks and generate an HTML report", "analyze APIM networking section by section"],
       "owner": "composite",

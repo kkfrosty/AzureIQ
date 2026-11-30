@@ -88,10 +88,14 @@ function Assert-ApimReaderContext {
 
 function Get-ApimReadUri {
     param([Parameter(Mandatory)][string]$ResourceId, [Parameter(Mandatory)][string]$SubscriptionId)
-    $apimPattern = '^/subscriptions/([0-9a-f-]{36})/resourceGroups/[A-Za-z0-9_.()-]+/providers/Microsoft\.ApiManagement/service/[A-Za-z0-9-]+(?:/networkstatus)?$'
+    $apimPattern = '^/subscriptions/([0-9a-f-]{36})/resourceGroups/[A-Za-z0-9_.()-]+/providers/Microsoft\.ApiManagement/service/[A-Za-z0-9-]+(?:/networkstatus|/namedValues)?$'
     $networkPattern = '^/subscriptions/([0-9a-f-]{36})/resourceGroups/[A-Za-z0-9_.()-]+/providers/Microsoft\.Network/(?:virtualNetworks/[A-Za-z0-9_.-]+(?:/subnets/[A-Za-z0-9_.-]+)?|networkSecurityGroups/[A-Za-z0-9_.-]+|routeTables/[A-Za-z0-9_.-]+)$'
+    $inventoryPattern = '^/subscriptions/([0-9a-f-]{36})/providers/Microsoft\.(?:ApiManagement/service|Network/(?:applicationGateways|networkInterfaces|publicIPAddresses|loadBalancers))$'
+    $gatewayPattern = '^/subscriptions/([0-9a-f-]{36})/resourceGroups/[A-Za-z0-9_.()-]+/providers/Microsoft\.Network/applicationGateways/[A-Za-z0-9_.-]+$'
     if ($ResourceId -match $apimPattern) { $version = '2024-05-01' }
     elseif ($ResourceId -match $networkPattern) { $version = '2024-05-01' }
+    elseif ($ResourceId -match $inventoryPattern) { $version = '2024-05-01' }
+    elseif ($ResourceId -match $gatewayPattern) { $version = '2024-05-01' }
     else { throw 'RESOURCE_PATH_NOT_ALLOWED' }
     if ($Matches[1] -ne $SubscriptionId) { throw 'CROSS_SUBSCRIPTION_READ_DENIED' }
     return "https://management.azure.com${ResourceId}?api-version=$version"
@@ -113,7 +117,151 @@ function Get-ApimReaderProfile {
     }
     $account = Invoke-ReaderCli @('account', 'show')
     Assert-ApimReaderContext $configuration $account
-    return @{ configuration = $configuration; configurationText = $configurationText; configurationPath = $configurationPath; tracked = $tracked }
+    return @{ configuration = $configuration; configurationText = $configurationText; configurationPath = $configurationPath; tracked = $tracked; workspaceRoot = $WorkspaceRoot }
+}
+
+function Invoke-ApimConfigurationRead {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]$Profile,
+        [Parameter(Mandatory)][string]$ResourceId,
+        [Parameter(Mandatory)][string]$Kind,
+        [Parameter(Mandatory)][AllowEmptyCollection()][System.Collections.Generic.List[object]]$Reads,
+        [string[]]$ContinuationParameters = @()
+    )
+    $uri = Get-ApimReadUri $ResourceId $Profile.configuration.scope.subscriptionIds[0]
+    $namedValues = $ResourceId -match '/namedValues$'
+    foreach ($parameter in $ContinuationParameters) {
+        if ((-not $namedValues -and $ResourceId -notmatch '/providers/Microsoft\.(ApiManagement/service|Network/(applicationGateways|networkInterfaces|publicIPAddresses|loadBalancers))$') -or
+            ($parameter -notmatch '^\$(skiptoken|skip)=[^"%!\r\n&|<>^]+$' -and (-not $namedValues -or $parameter -notmatch '^\$top=\d+$'))) {
+            throw 'PAGING_LINK_NOT_ALLOWED'
+        }
+    }
+    if ((Get-Content -Raw -LiteralPath $Profile.configurationPath) -cne $Profile.configurationText -or
+        (Get-Content -Raw -LiteralPath (Join-Path $Profile.workspaceRoot 'config\azureiq.yaml')) -cne $Profile.tracked) {
+        throw 'PRIVATE_SCOPE_CHANGED'
+    }
+    $account = Invoke-ReaderCli @('account', 'show')
+    Assert-ApimReaderContext $Profile.configuration $account
+    $readStartedAt = [datetimeoffset]::UtcNow
+    $status = 'Succeeded'
+    $etagDigest = $null
+    try {
+        $arguments = @('rest', '--method', 'get', '--url', $uri, '--subscription', $Profile.configuration.scope.subscriptionIds[0])
+        if ($ContinuationParameters.Count -gt 0) { $arguments += @('--url-parameters') + $ContinuationParameters }
+        if ($namedValues) {
+            $arguments += @('--query', '{nextLink:nextLink,value:value[].{id:id,name:properties.displayName,isSecret:properties.secret,isKeyVault:type(properties.keyVault) == ''object'',lastAccessUtc:properties.keyVault.lastStatus.timeStampUtc,syncStatus:properties.keyVault.lastStatus.code}}')
+        }
+        $response = Invoke-ReaderCli $arguments
+        if ($response -is [System.Collections.IDictionary] -and $response.Contains('etag') -and $response.etag) {
+            $etagDigest = [Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData(
+                [System.Text.Encoding]::UTF8.GetBytes([string]$response.etag))).ToLowerInvariant()
+        }
+        return $response
+    } catch {
+        $status = if (Test-OptionalReadFailure $_.Exception.Message) { $_.Exception.Message } else { 'READ_ABORTED' }
+        throw
+    } finally {
+        $Reads.Add(@{
+            ordinal = $Reads.Count + 1; resourceKind = $Kind; apiVersion = '2024-05-01'
+            startedAt = $readStartedAt.ToString('o'); completedAt = [datetimeoffset]::UtcNow.ToString('o')
+            status = $status; etagDigest = $etagDigest
+        })
+    }
+}
+
+function Get-ApimScopedInventory {
+    [CmdletBinding(DefaultParameterSetName = 'Subscription')]
+    param(
+        [Parameter(Mandatory)]$Profile,
+        [Parameter(Mandatory, ParameterSetName = 'Subscription')][ValidateSet('Microsoft.ApiManagement/service', 'Microsoft.Network/applicationGateways',
+            'Microsoft.Network/networkInterfaces', 'Microsoft.Network/publicIPAddresses', 'Microsoft.Network/loadBalancers')][string]$ResourceType,
+        [Parameter(Mandatory, ParameterSetName = 'NamedValues')]
+        [ValidatePattern('\A/subscriptions/[0-9a-f-]{36}/resourceGroups/[A-Za-z0-9_.()-]{1,90}/providers/Microsoft\.ApiManagement/service/[A-Za-z0-9-]{1,50}\z')]
+        [string]$NamedValuesFor
+    )
+    $subscription = [string]$Profile.configuration.scope.subscriptionIds[0]
+    if ($PSCmdlet.ParameterSetName -eq 'NamedValues') {
+        $id = "$NamedValuesFor/namedValues"
+        $kind = 'Microsoft.ApiManagement/service/namedValues'
+        $itemPattern = '\A' + [regex]::Escape($id) + '/[^/?#\\\r\n]{1,256}\z'
+    } else {
+        $id = "/subscriptions/$subscription/providers/$ResourceType"
+        $kind = $ResourceType
+        $itemPattern = '^/subscriptions/' + [regex]::Escape($subscription) +
+            '/resourceGroups/[A-Za-z0-9_.()-]+/providers/' + [regex]::Escape($ResourceType) + '/[A-Za-z0-9_.()-]+$'
+    }
+    $items = [System.Collections.Generic.List[object]]::new()
+    $reads = [System.Collections.Generic.List[object]]::new()
+    $visited = [System.Collections.Generic.HashSet[string]]::new()
+    $resourceIds = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    $parameters = @()
+    $complete = $false
+    $category = $null
+    try {
+        for ($page = 0; $page -lt 20; $page++) {
+            $response = Invoke-ApimConfigurationRead -Profile $Profile -ResourceId $id -Kind $kind -Reads $reads -ContinuationParameters $parameters
+            if ($response -isnot [System.Collections.IDictionary] -or -not $response.Contains('value') -or
+                $response.value -isnot [array]) { throw 'INVALID_INVENTORY_RESPONSE' }
+            foreach ($item in $response.value) {
+                if ($item -isnot [System.Collections.IDictionary] -or -not $item.Contains('id')) { throw 'INVALID_INVENTORY_RESPONSE' }
+                if ($item.id -notmatch $itemPattern) {
+                    throw 'INVENTORY_SCOPE_MISMATCH'
+                }
+                if ($items.Count -ge 1000) { throw 'INVENTORY_LIMIT_EXCEEDED' }
+                if (-not $resourceIds.Add([string]$item.id)) { throw 'DUPLICATE_INVENTORY_ITEM' }
+                if ($NamedValuesFor) {
+                    if ($item['name'] -isnot [string] -or $item.name -notmatch '\A[A-Za-z0-9._-]{1,256}\z') {
+                        throw 'INVALID_INVENTORY_RESPONSE'
+                    }
+                    $items.Add(@{
+                        name = $item.name
+                        type = $(if ($item['isKeyVault'] -is [bool] -and $item.isKeyVault) { 'Key Vault' }
+                            elseif ($item['isKeyVault'] -isnot [bool] -or $item['isSecret'] -isnot [bool]) { 'Unknown' }
+                            elseif ($item.isSecret) { 'Secret' } else { 'Plain' })
+                        lastAccessUtc = $item['lastAccessUtc']; syncStatus = $item['syncStatus']
+                    })
+                } else { $items.Add($item) }
+            }
+            if (-not $response.Contains('nextLink') -or [string]::IsNullOrWhiteSpace([string]$response.nextLink)) {
+                $complete = $true
+                break
+            }
+            $next = $null
+            if (-not [uri]::TryCreate([string]$response.nextLink, [System.UriKind]::Absolute, [ref]$next) -or
+                $next.Scheme -ne 'https' -or $next.Host -ne 'management.azure.com' -or $next.Port -ne 443 -or
+                $next.UserInfo -or $next.Fragment -or $next.AbsolutePath -ne $id -or
+                -not $visited.Add([string]$response.nextLink)) { throw 'PAGING_LINK_NOT_ALLOWED' }
+            $parameters = @()
+            $keys = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+            foreach ($pair in $next.Query.TrimStart('?').Split('&')) {
+                $parts = $pair.Split('=', 2)
+                if ($parts.Count -ne 2) { throw 'PAGING_LINK_NOT_ALLOWED' }
+                $key = [uri]::UnescapeDataString($parts[0])
+                $value = [uri]::UnescapeDataString($parts[1])
+                if (-not $keys.Add($key)) { throw 'PAGING_LINK_NOT_ALLOWED' }
+                if ($key -eq 'api-version' -and $value -eq '2024-05-01') { continue }
+                if (($key -notin @('$skiptoken', '$skip') -and (-not $NamedValuesFor -or $key -ne '$top')) -or
+                    $value -match '["%!\r\n&|<>^]' -or [string]::IsNullOrWhiteSpace($value) -or
+                    ($key -in @('$skip', '$top') -and $value -notmatch '^\d+$')) {
+                    throw 'PAGING_LINK_NOT_ALLOWED'
+                }
+                $parameters += "$key=$value"
+            }
+            if (-not $keys.Contains('api-version') -or (-not $keys.Contains('$skip') -and -not $keys.Contains('$skiptoken'))) { throw 'PAGING_LINK_NOT_ALLOWED' }
+        }
+        if (-not $complete) { $category = 'INVENTORY_PAGE_LIMIT_EXCEEDED' }
+    } catch {
+        $message = $_.Exception.Message
+        if (-not (Test-OptionalReadFailure $message) -and
+            $message -notin @('PAGING_LINK_NOT_ALLOWED', 'INVALID_INVENTORY_RESPONSE', 'INVENTORY_LIMIT_EXCEEDED', 'DUPLICATE_INVENTORY_ITEM')) { throw }
+        $category = $message
+    }
+    return @{
+        items = $items.ToArray(); complete = $complete; errorCategory = $category
+        source = $(if ($NamedValuesFor) { 'ARM Named Values list GET' } else { 'ARM subscription collection GET' }); apiVersion = '2024-05-01'
+        reads = $reads.ToArray()
+    }
 }
 
 function Test-ApimVnetReader {
@@ -127,44 +275,16 @@ function Get-ApimVnetSnapshot {
     param(
         [Parameter(Mandatory)][string]$WorkspaceRoot,
         [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9-]{1,50}$')][string]$ServiceName,
-        [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9_.()-]{1,90}$')][string]$ResourceGroup
+        [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9_.()-]{1,90}$')][string]$ResourceGroup,
+        $ReaderProfile = $null
     )
-    $profile = Get-ApimReaderProfile -WorkspaceRoot $WorkspaceRoot
+    $profile = if ($null -ne $ReaderProfile) { $ReaderProfile } else { Get-ApimReaderProfile -WorkspaceRoot $WorkspaceRoot }
     $configuration = $profile.configuration
-    $configurationText = $profile.configurationText
-    $configurationPath = $profile.configurationPath
-    $tracked = $profile.tracked
     $collectionStartedAt = [datetimeoffset]::UtcNow
     $reads = [System.Collections.Generic.List[object]]::new()
     function Read-Resource {
         param([string]$Id, [string]$Kind)
-        if ((Get-Content -Raw -LiteralPath $configurationPath) -cne $configurationText -or
-            (Get-Content -Raw -LiteralPath (Join-Path $WorkspaceRoot 'config\azureiq.yaml')) -cne $tracked) {
-            throw 'PRIVATE_SCOPE_CHANGED'
-        }
-        $account = Invoke-ReaderCli @('account', 'show')
-        Assert-ApimReaderContext $configuration $account
-        $uri = Get-ApimReadUri $Id $configuration.scope.subscriptionIds[0]
-        $readStartedAt = [datetimeoffset]::UtcNow
-        $status = 'Succeeded'
-        $etagDigest = $null
-        try {
-            $response = Invoke-ReaderCli @('rest', '--method', 'get', '--url', $uri, '--subscription', $configuration.scope.subscriptionIds[0])
-            if ($response -is [System.Collections.IDictionary] -and $response.Contains('etag') -and $response.etag) {
-                $etagDigest = [Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData(
-                    [System.Text.Encoding]::UTF8.GetBytes([string]$response.etag))).ToLowerInvariant()
-            }
-            return $response
-        } catch {
-            $status = if (Test-OptionalReadFailure $_.Exception.Message) { $_.Exception.Message } else { 'READ_ABORTED' }
-            throw
-        } finally {
-            $reads.Add(@{
-                ordinal = $reads.Count + 1; resourceKind = $Kind; apiVersion = '2024-05-01'
-                startedAt = $readStartedAt.ToString('o'); completedAt = [datetimeoffset]::UtcNow.ToString('o')
-                status = $status; etagDigest = $etagDigest
-            })
-        }
+        return Invoke-ApimConfigurationRead -Profile $profile -ResourceId $Id -Kind $Kind -Reads $reads
     }
     $id = "/subscriptions/$($configuration.scope.subscriptionIds[0])/resourceGroups/$ResourceGroup/providers/Microsoft.ApiManagement/service/$ServiceName"
     $service = Read-Resource $id 'apim-service'
@@ -181,8 +301,10 @@ function Get-ApimVnetSnapshot {
             location = $location.location
             capacity = $(if ($null -ne $location['sku']) { $location.sku['capacity'] } else { $location['capacity'] })
             subnet = $null; virtualNetwork = $null; networkSecurityGroup = $null; routeTable = $null
+            readEvidence = @()
             evidenceGaps = [System.Collections.Generic.List[string]]::new()
         }
+        $regionReadStart = $reads.Count
         $networkConfiguration = $location['virtualNetworkConfiguration']
         if ($null -eq $networkConfiguration -or -not $networkConfiguration.ContainsKey('subnetResourceId') -or
             [string]::IsNullOrWhiteSpace($networkConfiguration.subnetResourceId)) {
@@ -214,6 +336,7 @@ function Get-ApimVnetSnapshot {
                 }
             }
         }
+        $region.readEvidence = @($reads.ToArray() | Select-Object -Skip $regionReadStart)
         $regions.Add($region)
     }
     $native = @{ available = $false; locations = @(); errorCategory = $null }
@@ -235,4 +358,5 @@ function Get-ApimVnetSnapshot {
     }
 }
 
-Export-ModuleMember -Function Get-ApimVnetSnapshot, Test-ApimVnetReader, Assert-ApimReaderContext, Get-ApimReadUri
+Export-ModuleMember -Function Get-ApimVnetSnapshot, Test-ApimVnetReader, Assert-ApimReaderContext, Get-ApimReadUri,
+    Get-ApimReaderProfile, Invoke-ApimConfigurationRead, Get-ApimScopedInventory, Test-OptionalReadFailure

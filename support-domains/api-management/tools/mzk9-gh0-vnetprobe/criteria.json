@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "tool": "apim.mzk9-gh0-vnetprobe",
+  "displayName": "MZK9-GH0-VnetProbe",
+  "version": "0.1.0",
+  "status": "candidate",
+  "reviewedAt": "2026-11-26",
+  "advisory": {
+    "trackingId": "MZK9-GH0",
+    "source": "Customer Service Health notification, second notice of 2026-11-24 (Pacific)",
+    "verification": "Customer-approved boxed clarification verified against the current source modified 2026-11-25T18:08:02Z. Internal source links and nonapproved investigation criteria are not distributed.",
+    "historicalRequirement": "All documented isolation conditions must have held before 19 November 2026. Current ARM configuration cannot establish that.",
+    "classicSkus": ["Developer", "Basic", "Standard", "Premium"],
+    "excludedSkus": ["Consumption", "BasicV2", "StandardV2", "PremiumV2"],
+    "criteria": [
+      { "id": "vnet", "requirement": "VNet injection in internal or external mode." },
+      { "id": "443", "requirement": "Inbound 443 blocked, restricted to trusted IPs, or filtered by Layer 7 admission of gateway hostnames only." },
+      { "id": "3443", "requirement": "Inbound 3443 restricted to ApiManagement service-tag sources or limited trusted IPs." }
+    ]
+  },
+  "sources": {
+    "advisory": "https://learn.microsoft.com/azure/service-health/impacted-resources-security#viewing-impacted-resources-for-security-advisories-on-the-service-health-portal",
+    "rotation": "https://techcommunity.microsoft.com/blog/integrationsonazureblog/rotating-credentials-in-azure-api-management/4575478",
+    "classicNetwork": "https://learn.microsoft.com/azure/api-management/virtual-network-reference",
+    "internalVnet": "https://learn.microsoft.com/azure/api-management/api-management-using-with-internal-vnet",
+    "applicationGateway": "https://learn.microsoft.com/azure/api-management/api-management-howto-integrate-internal-vnet-appgateway",
+    "listeners": "https://learn.microsoft.com/azure/application-gateway/configuration-listeners",
+    "backendSettings": "https://learn.microsoft.com/azure/application-gateway/configuration-http-settings",
+    "nsg": "https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview",
+    "serviceGet": "https://learn.microsoft.com/rest/api/apimanagement/api-management-service/get?view=rest-apimanagement-2024-05-01",
+    "gatewayLogs": "https://learn.microsoft.com/azure/azure-monitor/reference/tables/apimanagementgatewaylogs"
+  }
+}

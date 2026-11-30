@@ -872,4 +872,5 @@ function Invoke-ApimVnetAssessment {
     return $report
 }
 
-Export-ModuleMember -Function Invoke-ApimVnetAssessment, Get-ApimVnetToolContract, Get-ApimVnetTargetOverview, Get-ApimVnetPackageFingerprint
+Export-ModuleMember -Function Invoke-ApimVnetAssessment, Get-ApimVnetToolContract, Get-ApimVnetTargetOverview, Get-ApimVnetPackageFingerprint,
+    Get-NsgFlowVerdict, Test-AddressSelector, Test-PortSet, Get-Selectors

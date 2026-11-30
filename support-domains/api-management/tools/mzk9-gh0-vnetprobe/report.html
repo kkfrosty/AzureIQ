@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="mzk9-local-launcher" content="false">
+<title>MZK9-GH0 VNet Probe | Results</title>
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cp-bg); color: var(--cp-text); font: 1rem/1.5 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif; }
+main { max-width: 70rem; margin-inline: auto; padding: 2rem 1rem 3rem; }
+h1, h2, h3, p, dl, dd { margin: 0; }
+h1 { line-height: 1.15; font-size: clamp(1.75rem, 5vw, 2.75rem); }
+h2 { font-size: 1.25rem; }
+a { color: var(--cp-link); }
+code { font-family: Consolas, "Courier New", Courier, monospace; }
+:focus-visible { outline: 2px solid var(--cp-accent); outline-offset: 3px; }
+.eyebrow { color: var(--cp-accent); font-weight: 700; }
+.meta, .note { color: var(--cp-text-muted); margin-top: .5rem; }
+.panel { margin-top: 1rem; padding: 1rem; background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 16px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.search { background: var(--cp-bg-elevated); position: sticky; z-index: 1; top: .5rem; }
+.controls { margin-top: .5rem; }
+input, button, select { font: inherit; color: inherit; background: var(--cp-surface); border: 1px solid var(--cp-border-strong); border-radius: .625rem; min-height: 2.5rem; padding: .375rem .75rem; }
+input { flex: 1 1 14rem; min-width: 0; }
+input[type="checkbox"] { min-height: auto; }
+button:not(:disabled) { cursor: pointer; }
+button:not(:disabled):hover { background: var(--cp-accent-soft); }
+button:disabled { opacity: .6; }
+.branch { margin-top: .75rem; padding: .75rem; border: 1px solid var(--cp-border); border-radius: .625rem; }
+summary { cursor: pointer; font-weight: 600; overflow-wrap: anywhere; }
+.overview { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: .75rem 0; }
+dt, th { font-weight: 600; }
+.table-wrap { overflow-x: auto; margin: .5rem 0; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: .375rem .625rem; border-bottom: 1px solid var(--cp-border); vertical-align: top; overflow-wrap: anywhere; }
+th { background: var(--cp-surface-soft); }
+.nsg-scroll { overflow-x: scroll; }
+.nsg-scroll::-webkit-scrollbar { height: .75rem; }
+.nsg-scroll::-webkit-scrollbar-track { background: var(--cp-surface-soft); }
+.nsg-scroll::-webkit-scrollbar-thumb { background: var(--cp-border-strong); border-radius: .625rem; }
+.nsg-scroll th { min-width: 6rem; white-space: nowrap; }
+.nsg-scroll th:first-child { min-width: 12rem; }
+.nsg-scroll th:nth-child(2) { min-width: 10rem; }
+.nsg-scroll th:is(:nth-child(3), :nth-child(4)) { min-width: 9rem; }
+.nsg-scroll th:nth-last-child(-n + 2) { min-width: 14rem; }
+.management { background: var(--cp-accent-soft); }
+.management td:first-child { border-inline-start: .25rem solid var(--cp-accent); }
+.status { font-weight: 700; white-space: nowrap; }
+.status[data-status="Met"] { border-bottom: 2px solid var(--cp-success); }
+.status[data-status="NotMet"] { border-bottom: 2px solid var(--cp-danger); }
+.status[data-status="Unknown"] { border-bottom: 2px solid var(--cp-warning); }
+.searchable.is-match { background: var(--cp-accent-soft); }
+.searchable[aria-current="true"] { background: var(--cp-highlight); outline: 2px solid var(--cp-accent); }
+.searchable { scroll-margin-block: 11rem 2rem; }
+td details p { margin-top: .25rem; min-width: 10rem; }
+ol, ul { padding-left: 1.25rem; margin: .5rem 0; }
+@media print {
+  .search, #run, #load { display: none; }
+  main { padding: 0; }
+}
+.command { margin: .5rem 0 0; }
+.command textarea { display: block; width: 100%; margin-top: .5rem; padding: .5rem; resize: vertical; font: .9rem/1.5 Consolas, "Courier New", Courier, monospace; color: var(--cp-text); background: var(--cp-surface-soft); border: 1px solid var(--cp-border-strong); border-radius: .625rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">AZURE API MANAGEMENT / READ-ONLY EVIDENCE</p>
+    <h1>MZK9-GH0 VNet Probe</h1>
+    <p class="meta">Open a probe report and expand an API Management service to see its network checks.</p>
+  </header>
+
+  <details class="panel" id="updates">
+    <summary>Official Microsoft guidance and updates</summary>
+    <p class="note">MZK9-GH0 concerns Azure API Management Classic. The historical isolation criteria were: internal or external VNet injection; inbound TCP 443 blocked, limited to trusted IPs, or filtered by a Layer 7 proxy admitting only gateway hostnames; and inbound TCP 3443 limited to the ApiManagement service tag or limited trusted IPs. All three had to be true before November 19, 2026.</p>
+    <h3>What to do if the advisory directs action</h3>
+    <ol>
+      <li>In the <a href="https://portal.azure.com/">Azure portal</a>, open Service Health &gt; Security advisories and <a href="https://learn.microsoft.com/azure/service-health/impacted-resources-security#viewing-impacted-resources-for-security-advisories-on-the-service-health-portal">check Impacted Resources</a> for MZK9-GH0.</li>
+      <li>Follow the notice and <a href="https://techcommunity.microsoft.com/blog/integrationsonazureblog/rotating-credentials-in-azure-api-management/4575478">Microsoft's credential rotation guide</a> for applicable credentials stored in or referenced by APIM. Verify dependent workloads before revoking old credentials.</li>
+      <li>Review dependent systems and retained logs as directed by the advisory. A clean current configuration does not cancel advisory instructions.</li>
+    </ol>
+    <p class="note">Public product news, not the advisory: <a href="https://github.com/Azure/API-Management/releases">Azure API Management release notes</a> and the <a href="https://techcommunity.microsoft.com/category/azure/blog/integrationsonazureblog">Azure Integration Services Blog</a>.</p>
+  </details>
+
+  <details class="panel" id="run">
+    <summary>Run the probe in PowerShell</summary>
+    <p class="note">The standalone viewer can copy commands for a PowerShell terminal. To run from the browser, open the URL printed by the optional Python launcher. Both use the existing Azure CLI sign-in and the locally configured reader scope.</p>
+    <label for="operation"><strong>Choose a command</strong></label>
+    <select id="operation">
+      <option value="preflight">Check reader context (preflight)</option>
+      <option value="target">Assess one authorized APIM</option>
+      <option value="discover">Assess an explicitly authorized subscription</option>
+    </select>
+    <p class="note"><label><input id="include-named-values" type="checkbox" disabled> Include Named Values metadata (names, types, and reported Key Vault access status; never values)</label></p>
+    <div id="launcher" hidden>
+      <div class="controls" id="target-control">
+        <label for="resource-id">Exact APIM ARM ID</label>
+        <input id="resource-id" type="text" spellcheck="false" maxlength="400">
+      </div>
+      <div class="controls"><button id="run-probe" type="button">Run read-only probe</button><span id="run-status" role="status"></span></div>
+    </div>
+    <div class="command">
+      <label for="command" id="command-hint">Copy and run in PowerShell.</label>
+      <textarea id="command" aria-labelledby="command-hint" rows="3" readonly></textarea>
+      <div class="controls"><button id="copy" type="button">Copy command</button><span id="copy-status" role="status"></span></div>
+    </div>
+  </details>
+
+  <section class="panel" id="load" aria-labelledby="load-heading">
+    <h2 id="load-heading">Open probe results</h2>
+    <label for="report-file"><strong>Select a probe report</strong></label>
+    <div class="controls"><input id="report-file" type="file" accept=".json,application/json" aria-describedby="report-note"></div>
+    <p id="report-note" class="note">Select <strong>operator-report.json</strong> for APIM hostnames, IPs, and the full NSG rule table. Select <code>report.json</code> for redacted results only. Files stay in this browser. Keep operator reports private.</p>
+    <p id="redaction-note" class="note" hidden><strong>Redacted report loaded.</strong> Hostnames and rule definitions are not in this file. Select the corresponding <code>operator-report.json</code> above for the full view.</p>
+    <p id="provenance" class="meta" role="status">No report selected.</p>
+  </section>
+
+  <section class="panel search" id="search-panel" aria-label="Search report" hidden>
+    <label for="query"><strong>Search report evidence</strong></label>
+    <div class="controls">
+      <input id="query" type="search" placeholder="Try 3443, a hostname, or a rule name" aria-describedby="search-hint match-count" disabled>
+      <button id="previous" type="button" disabled>Previous</button>
+      <button id="next" type="button" disabled>Next</button>
+    </div>
+    <p id="search-hint" class="note">Use Enter for the next match or Shift+Enter for the previous one.</p>
+    <p id="match-count" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" id="findings" aria-labelledby="findings-heading" hidden>
+    <h2 id="findings-heading">API Management services</h2>
+    <p class="note">Pass and Fail apply only to the named check. Review means the evidence was insufficient. Current configuration does not establish historical exposure or advisory listing.</p>
+    <p id="coverage" class="note" hidden></p>
+    <div id="services"></div>
+  </section>
+
+  <noscript><p class="panel">Enable JavaScript to explore this local report, or open the companion report.json.</p></noscript>
+</main>
+<script>
+(() => {
+  const byId = id => document.getElementById(id);
+  const list = value => Array.isArray(value) ? value : [];
+  const display = value => value == null || value === "" ? "Not available" : String(value);
+  const joined = (value, empty = "None recorded") => value == null ? "Not available" : list(value).filter(Boolean).join(", ") || empty;
+  const resourceName = id => typeof id === "string" ? id.split("/").at(-1) : null;
+  const statusLabels = {
+    Met: "Pass", NotMet: "Fail", NotApplicable: "N/A", Unverified: "Unverified", Unknown: "Review",
+    NotListedInVerifiedScopedView: "Not listed in verified scoped view"
+  };
+  const stateLabel = value => Object.hasOwn(statusLabels, value) ? statusLabels[value] : display(value);
+  const explanations = {
+    OnlyDeclaredSourcesOrApiManagement3443PrecedeDenyAll: "Only permitted sources, if any, can pass the evaluated NSG rules before the deny-all rule.",
+    BroadInboundPermissionsOutsideLimitedSourceBoundary: "An evaluated inbound allow is broader than the limited source criterion.",
+    AllowedOutsideLimitedSourceBoundary: "This evaluated allow rule admits a broad source outside the limited source criterion.",
+    AllowedSourceMatchesCriterion: "The evaluated source is the permitted ApiManagement tag for TCP 3443 or a declared trusted IP range.",
+    DeniesAllRemainingTraffic: "This rule denies remaining matching traffic; later rules cannot override it.",
+    RestrictsMatchingTraffic: "This rule denies matching traffic. It does not by itself establish the full port boundary.",
+    DeniedByEarlierRule: "Higher-priority rules already deny the evaluated traffic.",
+    UnresolvedSourceOrRuleCoverage: "Source, destination, or rule precedence could not be resolved for this check.",
+    MissingNsgOrSubnetEvidence: "The required subnet or complete NSG configuration was not available.",
+    MalformedRuleEvidence: "One or more rules did not contain valid evaluation data.",
+    DuplicateInboundPriority: "The inbound rules have conflicting priorities.",
+    NoCompleteDenyBoundaryEvidence: "The captured rules did not establish a complete deny boundary.",
+    ConfigurationDriftDetected: "APIM configuration changed during collection. Recheck before relying on these results.",
+    InjectionModeAndRegionalSubnetReferencesObserved: "The captured deployment has VNet injection and regional subnet references.",
+    NotVnetInjectedInCapturedConfiguration: "The captured APIM configuration is not VNet injected.",
+    TierExcludedByCurrentAdvisory: "The recorded tier is not covered by the current advisory.",
+    DeploymentStateUnverified: "The captured deployment state could not be verified.",
+    MissingOrUnsupportedConfiguration: "The captured deployment configuration was missing or unsupported."
+  };
+  const explain = reason => Object.hasOwn(explanations, reason) ? explanations[reason] : "No more detail was recorded for this check.";
+  const rows = [];
+  function node(tag, text, className) {
+    const result = document.createElement(tag);
+    if (text !== undefined) result.textContent = text;
+    if (className) result.className = className;
+    return result;
+  }
+  function searchable(entry, context) {
+    entry.classList.add("searchable");
+    rows.push({ entry, text: `${context} ${entry.textContent}`.toLowerCase() });
+  }
+  function branch(parent, name) {
+    const section = node("details", undefined, "branch");
+    const children = node("div");
+    section.append(node("summary", name), children);
+    parent.append(section);
+    return { section, children };
+  }
+  function fact(parent, label, value, context) {
+    const group = node("div");
+    group.append(node("dt", label), node("dd", display(value)));
+    parent.append(group);
+    searchable(group, context);
+  }
+  function table(parent, caption, headers, wide = false) {
+    const wrap = node("div", undefined, wide ? "table-wrap nsg-scroll" : "table-wrap");
+    if (wide) {
+      wrap.tabIndex = 0;
+      wrap.setAttribute("role", "region");
+      wrap.setAttribute("aria-label", `${caption}, scroll horizontally`);
+    }
+    const table = node("table");
+    table.setAttribute("aria-label", caption);
+    const head = table.createTHead().insertRow();
+    for (const label of headers) {
+      const heading = node("th", label);
+      heading.scope = "col";
+      head.append(heading);
+    }
+    const body = table.createTBody();
+    wrap.append(table);
+    parent.append(wrap);
+    return body;
+  }
+  function addRow(body, cells, context) {
+    const row = body.insertRow();
+    for (const value of cells) {
+      const cell = row.insertCell();
+      if (value instanceof HTMLElement) cell.append(value);
+      else cell.textContent = display(value);
+    }
+    searchable(row, context);
+    return row;
+  }
+  function checkDetails(title, status, explanation) {
+    const details = node("details");
+    const summary = node("summary", undefined, "status");
+    summary.dataset.status = status;
+    summary.textContent = `${title ? `${title}: ` : ""}${stateLabel(status)}`;
+    details.append(summary, node("p", explanation));
+    return details;
+  }
+  function ruleResult(rule, check) {
+    if (!check) return ["NotApplicable", "No advisory port check applies to this captured deployment."];
+    if (check.reason === "ConfigurationDriftDetected") return ["Unknown", explain(check.reason)];
+    if (rule.priority != null && check.terminalPriority != null) {
+      if (rule.priority > check.terminalPriority) {
+        return ["NotApplicable", `Priority ${check.terminalPriority} denies remaining traffic before this rule.`];
+      }
+      if (rule.priority === check.terminalPriority && rule.access === "Deny") {
+        return ["Met", explain("DeniesAllRemainingTraffic")];
+      }
+    }
+    if (Array.isArray(check.ruleResults)) {
+      const evaluated = check.ruleResults.find(finding => finding?.priority === rule.priority);
+      return evaluated ? [evaluated.status, explain(evaluated.reason)] :
+        ["NotApplicable", "This rule does not match the evaluated TCP port and subnet."];
+    }
+    return ["Unknown", check.ruleResults === null ? explain(check.reason) :
+      "The report predates per-rule results. Rerun the probe for this rule's evaluation."];
+  }
+  function nsgTable(parent, region, detail, context) {
+    const checks = list(region.nsgBoundaries);
+    const directions = { Inbound: 0, Outbound: 1 };
+    const rules = list(detail?.nsgRules).filter(Boolean).sort((a, b) =>
+      (directions[a.direction] ?? 2) - (directions[b.direction] ?? 2) || a.priority - b.priority);
+    if (!rules.length) {
+      if (detail) parent.append(node("p", "No NSG rules were captured for this subnet.", "note"));
+      for (const check of checks) {
+        const status = checkDetails(`NSG TCP ${check.port}`, check.status, explain(check.reason));
+        parent.append(status);
+        searchable(status, context);
+      }
+      return;
+    }
+    const { children } = branch(parent, `All NSG rules (${rules.length})`);
+    children.append(node("p", "Expand an inbound verdict to see why. Scroll right for the remaining rule columns. Verdicts cover subnet NSG rules, not routing or hostname filtering.", "note"));
+    const ports = [443, 3443];
+    const body = table(children, "All NSG rules", [
+      "Rule", "Ports", ...ports.map(port => `TCP ${port} result`), "Direction", "Priority", "Action", "Protocol", "Source", "Destination"
+    ], true);
+    for (const rule of rules) {
+      const rulePorts = node("div");
+      rulePorts.append(
+        node("p", `Destination: ${joined(rule.destinationPorts, "Not recorded")}`),
+        node("p", `Source: ${joined(rule.sourcePorts, "Not recorded")}`)
+      );
+      addRow(body, [
+        rule.name ?? (rule.priority != null ? `Rule ${rule.priority}` : "Unnamed rule"), rulePorts,
+        ...ports.map(port => rule.direction === "Inbound" ?
+          checkDetails("", ...ruleResult(rule, checks.find(check => check.port === port))) : "N/A"),
+        rule.direction, rule.priority, rule.access, rule.protocol,
+        joined(rule.sourceAddresses, "Not recorded"), joined(rule.destinationAddresses, "Not recorded")
+      ], `${context} NSG`);
+    }
+  }
+  function endpoints(parent, detail, context) {
+    const names = { Management: "Management", Proxy: "Gateway", Portal: "Legacy portal", DeveloperPortal: "Developer portal", Scm: "SCM / Git", ConfigurationApi: "Configuration API" };
+    const endpoint = detail?.endpoints;
+    const records = Array.isArray(endpoint?.records) ? endpoint.records : [
+      ...list(endpoint?.management).map(host => ({ type: "Management", url: `https://${host}` })),
+      ...list(endpoint?.gateway).map(host => ({ type: "Proxy", url: `https://${host}` })),
+      ...list(endpoint?.other).map(host => ({ type: "Other", url: `https://${host}` }))
+    ];
+    parent.append(node("h3", "APIM hostnames"));
+    const ordered = records.filter(record => record?.url).sort((a, b) => Number(b.type === "Management") - Number(a.type === "Management"));
+    if (!ordered.length) {
+      parent.append(node("p", "No hostnames were captured for this service.", "note"));
+      return;
+    }
+    const body = table(parent, "APIM hostnames", ["Endpoint", "Hostname", "URL", "Source"]);
+    for (const record of ordered) {
+      const type = Object.hasOwn(names, record.type) ? names[record.type] : "Other";
+      let hostname;
+      try { hostname = new URL(record.url).hostname; }
+      catch { hostname = "Not available"; }
+      const row = addRow(body, [node(record.type === "Management" ? "strong" : "span", type),
+        node("code", display(hostname)), node("code", record.url), record.origin ?? "Reported hostname"], context);
+      if (record.type === "Management") row.classList.add("management");
+    }
+  }
+  function addresses(parent, service, detail, context) {
+    const body = table(parent, "APIM IP addresses", ["Region", "Public IP", "Internal IP"]);
+    for (const region of list(service.regions)) {
+      const item = regionDetail(detail, region);
+      const value = (ips, observation) => ips == null && observation?.count > 0 ?
+        `${observation.count} recorded; address not in this file` : joined(ips);
+      addRow(body, [region.location, value(item?.publicIps, region.publicVipObservation), value(item?.privateIps, region.privateVipObservation)], context);
+    }
+    const older = list(detail?.endpoints?.addresses);
+    if (older.length && !list(detail?.regions).some(region => Object.hasOwn(region, "publicIps"))) {
+      const note = node("p", `Addresses in this older capture (public/internal roles not recorded): ${older.join(", ")}`, "note");
+      parent.append(note);
+      searchable(note, context);
+    }
+  }
+  function regionDetail(detail, region) {
+    const matches = list(detail?.regions).filter(item => item?.regionIndex != null ?
+      item.regionIndex === region.regionIndex : item?.location === region.location);
+    return matches.length === 1 ? matches[0] : null;
+  }
+  function namedValues(parent, metadata, context) {
+    if (!metadata) return;
+    const { children } = branch(parent, `Named Values (${list(metadata.items).length})`);
+    children.append(node("p", "Metadata only; values were not collected. Key Vault access is not proof of rotation.", "note"));
+    if (metadata.complete !== true) {
+      const error = metadata.errorCategory ? ` (${metadata.errorCategory})` : "";
+      children.append(node("p", `Inventory incomplete${error}.`, "note"));
+    }
+    if (!list(metadata.items).length) {
+      if (metadata.complete === true) children.append(node("p", "No Named Values found.", "note"));
+      return;
+    }
+    const body = table(children, "Named Values metadata", ["Name", "Type", "Last Key Vault access (UTC)", "Sync status"]);
+    for (const item of metadata.items) {
+      const keyVault = item.type === "Key Vault";
+      const other = item.type === "Unknown" ? "Unknown" : "N/A";
+      addRow(body, [item.name, item.type, keyVault ? item.lastAccessUtc ?? "Unknown" : other,
+        keyVault ? item.syncStatus ?? "Unknown" : other], `${context} Named Values`);
+    }
+  }
+  function configurationSummary(parent, service, inventory, context) {
+    const summary = node("section", undefined, "branch");
+    const findings = [];
+    if (service.vnetCriterion?.status === "NotApplicable") {
+      findings.push("The captured tier is outside the scope of the current advisory.");
+    } else if (["Internal", "External"].includes(service.networkMode)) {
+      const regions = list(service.regions);
+      const ports = [443, 3443].map(port => {
+        const checks = regions.map(region => list(region.nsgBoundaries).find(check => check.port === port));
+        const failures = regions.filter((region, index) => checks[index]?.status === "NotMet");
+        if (failures.length) {
+          const names = failures.map(region => region.location).filter(Boolean);
+          const where = names.length === failures.length ? names.join(", ") : `${failures.length} captured region(s)`;
+          return `TCP ${port} failed in ${where}`;
+        }
+        return checks.length && checks.every(check => check?.status === "Met") ?
+          `TCP ${port} passed in the captured regions` : `TCP ${port} needs review`;
+      });
+      findings.push(`${service.networkMode} VNet. Subnet NSG: ${ports.join("; ")}.`);
+      findings.push(service.networkMode === "Internal" ?
+        "Public management reachability was not verified. An NSG allow rule does not publish an internal endpoint. Check whether a customer edge device, such as a proxy or firewall, forwards traffic from untrusted sources to a configured APIM management endpoint on TCP 443 or 3443." :
+        "The subnet NSG results alone do not establish reachability of a management endpoint. Routing and proxy hostname filtering are separate checks.");
+
+      const flagged = list(service.proxyPaths).filter(path => path?.status === "NotMet").length;
+      const gateways = list(inventory).find(item => item?.type === "applicationGateways");
+      if (flagged) {
+        findings.push(`${flagged} Application Gateway binding${flagged === 1 ? " was" : "s were"} flagged in the captured configuration. That does not prove that traffic reached APIM.`);
+      } else if (gateways?.complete === true && gateways.count === 0) {
+        findings.push("No Application Gateways were returned in the scoped inventory. Other edge paths were not verified.");
+      }
+    } else if (service.vnetCriterion?.status === "NotMet") {
+      findings.push("The captured APIM configuration does not meet the VNet deployment criterion.");
+    } else {
+      findings.push("This report does not establish whether the VNet deployment criterion is met.");
+    }
+    summary.append(node("h3", "Configuration summary"));
+    for (const finding of findings) {
+      const paragraph = node("p", finding, "note");
+      summary.append(paragraph);
+      searchable(paragraph, context);
+    }
+    parent.append(summary);
+  }
+  function applicationGateways(parent, service, detail, context) {
+    const gateways = list(detail?.applicationGateways);
+    if (gateways.length) {
+      const { children } = branch(parent, `Application Gateway candidates (${gateways.length})`);
+      children.append(node("p", "IP or subnet matches are leads from supplied traffic records, not proof of traffic ownership. Listener ports are captured configuration.", "note"));
+      for (const gateway of gateways) {
+        const { children: content } = branch(children, gateway.name);
+        const basis = gateway.matchBasis?.includes("ConfiguredAddressOrPublicIpReferenceMatch") ?
+          "Matched an observed IP to a configured gateway address." : "Observed IP falls in a gateway subnet; the gateway was not confirmed.";
+        content.append(node("p", basis, "note"));
+        if (!list(gateway.listeners).length) content.append(node("p", "Listener details were not available.", "note"));
+        else {
+          const body = table(content, "Application Gateway listeners", ["Listener", "Protocol", "Frontend port", "Backend ports"]);
+          for (const listener of gateway.listeners) {
+            addRow(body, [listener.name, listener.protocol, listener.frontendPort, joined(listener.backendPorts, "Not resolved")], `${context} ${gateway.name}`);
+          }
+        }
+      }
+    } else if (list(service.sourceObservations).some(item => list(item?.candidateTypes).includes("applicationGateways"))) {
+      parent.append(node("p", "Traffic evidence identified Application Gateway candidates, but listener details are not in this file.", "note"));
+    }
+  }
+  function renderReport(report, privateDetails) {
+    const mode = report.assessmentMode === "LiveReadOnly" ? "Live read-only capture" : "Offline snapshot";
+    byId("provenance").textContent = `${mode} | ${display(report.capturedAt)} | ${privateDetails ? "Private operator view" : "Redacted view"}`;
+    byId("redaction-note").hidden = privateDetails !== null;
+    const coverage = byId("coverage");
+    coverage.hidden = report.discovery?.complete === true && report.discovery?.assessedAllCandidates === true;
+    coverage.textContent = "The report may not contain all services in the requested scope.";
+    if (!report.services.length) byId("services").append(node("p", "No APIM services recorded.", "note"));
+    for (const [index, service] of report.services.entries()) {
+      const details = list(privateDetails).filter(item => item?.index === service.index);
+      const detail = details.length === 1 ? details[0] : null;
+      const title = `${resourceName(detail?.resourceId) ?? `APIM ${service.index ?? index + 1}`} | ${service.sku ?? "Unknown tier"} | ${service.networkMode ?? "Unknown VNet mode"}`;
+      const { section, children } = branch(byId("services"), title);
+      section.open = detail !== null && report.services.length === 1;
+      searchable(section.firstElementChild, title);
+      configurationSummary(children, service, report.networkInventory, title);
+      const overview = node("dl", undefined, "overview");
+      children.append(overview);
+      fact(overview, "Service Health listing", stateLabel(service.advisoryListing?.status ?? "Unverified"), title);
+      fact(overview, "Historical exposure", service.historicalExposure?.status ?? "Unknown", title);
+      if (service.evidence?.readError) children.append(node("p", `APIM read unavailable: ${service.evidence.readError}`, "note"));
+      if (service.vnetCriterion) children.append(checkDetails("VNet criterion", service.vnetCriterion.status, explain(service.vnetCriterion.reason)));
+      if (detail) endpoints(children, detail, title);
+      namedValues(children, detail?.namedValues, title);
+      if (list(service.regions).length) addresses(children, service, detail, title);
+      if (["Internal", "External"].includes(service.networkMode)) {
+        const { children: networking } = branch(children, "Virtual network and subnet");
+        if (!list(service.regions).length) networking.append(node("p", "Regional network details unavailable.", "note"));
+        for (const region of list(service.regions)) {
+          const item = regionDetail(detail, region);
+          const context = `${title} ${region.location ?? ""}`;
+          networking.append(node("h3", region.location ?? "Region not recorded"));
+          const facts = node("dl", undefined, "overview");
+          networking.append(facts);
+          fact(facts, "VNet", /\/virtualNetworks\/([^/]+)\/subnets\//i.exec(item?.subnetId ?? "")?.[1], context);
+          fact(facts, "Subnet", resourceName(item?.subnetId), context);
+          fact(facts, "Subnet address range", joined(item?.subnetPrefixes), context);
+          const nsg = { Observed: "Observed; name unavailable", NoAttachmentReturned: "No attachment returned" };
+          fact(facts, "Attached NSG", resourceName(item?.nsgId) ?? nsg[region.nsgAttachment], context);
+          nsgTable(networking, region, item, context);
+        }
+      }
+      applicationGateways(children, service, detail, title);
+    }
+  }
+
+  const query = byId("query");
+  const previous = byId("previous");
+  const next = byId("next");
+  const count = byId("match-count");
+  let matches = [];
+  let current = -1;
+  function select(index, scroll) {
+    if (current >= 0) matches[current].entry.removeAttribute("aria-current");
+    current = index;
+    if (index < 0) return;
+    const entry = matches[index].entry;
+    entry.setAttribute("aria-current", "true");
+    for (let parent = entry.closest("details"); parent; parent = parent.parentElement.closest("details")) parent.open = true;
+    if (scroll) entry.scrollIntoView({ block: "center" });
+    count.textContent = `Match ${index + 1} of ${matches.length}`;
+  }
+  function search() {
+    select(-1, false);
+    for (const { entry } of matches) entry.classList.remove("is-match");
+    const terms = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    matches = terms.length ? rows.filter(({ text }) => terms.every(term => text.includes(term))) : [];
+    for (const { entry } of matches) entry.classList.add("is-match");
+    previous.disabled = next.disabled = matches.length === 0;
+    if (matches.length) count.textContent = `${matches.length} ${matches.length === 1 ? "match" : "matches"}`;
+    else count.textContent = terms.length ? "No matches" : "";
+  }
+  function move(direction) {
+    if (!matches.length) return;
+    select(current < 0 ? (direction > 0 ? 0 : matches.length - 1) : (current + direction + matches.length) % matches.length, true);
+  }
+  query.addEventListener("input", search);
+  query.addEventListener("keydown", event => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    move(event.shiftKey ? -1 : 1);
+  });
+  previous.addEventListener("click", () => move(-1));
+  next.addEventListener("click", () => move(1));
+
+  const command = byId("command");
+  const operation = byId("operation");
+  const includeNames = byId("include-named-values");
+  const copyStatus = byId("copy-status");
+  const loopback = location.protocol === "http:" && location.hostname === "127.0.0.1" &&
+    document.querySelector('meta[name="mzk9-local-launcher"]').content === "true";
+  const launchToken = loopback ? location.hash.slice(1) : "";
+  const launcher = byId("launcher");
+  const hosted = /^[a-f0-9]{64}$/.test(launchToken);
+  launcher.hidden = !hosted;
+  if (hosted) {
+    history.replaceState(null, "", location.pathname + location.search);
+    byId("run").open = true;
+  }
+  const argumentsByOperation = { preflight: "-Preflight", target: "-ResourceId '<exact APIM ARM ID>'", discover: "-Discover" };
+  function updateCommand() {
+    includeNames.disabled = operation.value === "preflight";
+    byId("target-control").hidden = operation.value !== "target";
+    command.value = String.raw`pwsh -NoLogo -NoProfile -File .\support-domains\api-management\tools\mzk9-gh0-vnetprobe\MZK9-GH0-VnetProbe.ps1 ` +
+      argumentsByOperation[operation.value] + (!includeNames.disabled && includeNames.checked ? " -IncludeNamedValues" : "");
+    copyStatus.textContent = "";
+    byId("command-hint").textContent = operation.value === "target" ?
+      "Replace the ARM ID placeholder before running the command." : "Copy and run in PowerShell.";
+  }
+  operation.addEventListener("change", updateCommand);
+  includeNames.addEventListener("change", updateCommand);
+  updateCommand();
+  byId("copy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(command.value);
+      copyStatus.textContent = "Copied.";
+    } catch {
+      command.focus();
+      command.select();
+      copyStatus.textContent = "Clipboard unavailable. Press Ctrl+C (or Command+C) to copy the selected command.";
+    }
+  });
+
+  const picker = byId("report-file");
+  const panels = ["search-panel", "findings"].map(byId);
+  let loadId = 0;
+  function clearReport() {
+    panels.forEach(panel => { panel.hidden = true; });
+    byId("redaction-note").hidden = true;
+    byId("services").replaceChildren();
+    rows.length = 0;
+    query.value = "";
+    query.disabled = true;
+    search();
+  }
+  function showReport(input) {
+    const privateDetails = Array.isArray(input?.privateDetails) ? input.privateDetails : null;
+    const report = privateDetails ? input.assessment : input;
+    if (report?.tool !== "apim.mzk9-gh0-vnetprobe" || report.schemaVersion !== 1 ||
+        !Array.isArray(report.services) || report.services.some(service => !service || typeof service !== "object" || Array.isArray(service))) {
+      throw new Error("Unsupported report");
+    }
+    renderReport(report, privateDetails);
+    panels.forEach(panel => { panel.hidden = false; });
+    query.disabled = false;
+  }
+  picker.addEventListener("change", async () => {
+    const id = ++loadId;
+    const file = picker.files[0];
+    clearReport();
+    const provenance = byId("provenance");
+    if (!file) {
+      provenance.textContent = "No report selected.";
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      provenance.textContent = "This file exceeds the 8 MiB viewer limit.";
+      return;
+    }
+    provenance.textContent = "Reading the selected report locally.";
+    try {
+      const input = JSON.parse(await file.text());
+      if (id !== loadId) return;
+      showReport(input);
+    } catch {
+      if (id === loadId) provenance.textContent = "The selected file could not be opened. Choose a valid JSON report from the probe.";
+    }
+  });
+  byId("run-probe").addEventListener("click", async event => {
+    if (!hosted) return;
+    const button = event.currentTarget;
+    const status = byId("run-status");
+    const resourceId = operation.value === "target" ? byId("resource-id").value.trim() : "";
+    if (operation.value === "target" && !resourceId) {
+      status.textContent = "Enter the exact APIM ARM ID first.";
+      byId("resource-id").focus();
+      return;
+    }
+    const request = { operation: operation.value, resourceId, includeNamedValues: !includeNames.disabled && includeNames.checked };
+    button.disabled = picker.disabled = true;
+    status.textContent = "Running the read-only request. Check the launcher terminal for status.";
+    try {
+      const response = await fetch("/api/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Probe-Token": launchToken },
+        body: JSON.stringify(request)
+      });
+      const result = await response.json();
+      if (response.ok && result.report) {
+        ++loadId;
+        picker.value = "";
+        clearReport();
+        byId("provenance").textContent = "Opening the newly captured private report.";
+        showReport(result.report);
+      }
+      status.textContent = result.message;
+    } catch {
+      status.textContent = "Could not complete the request. Check the local launcher or open a saved report.";
+    } finally {
+      button.disabled = picker.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
